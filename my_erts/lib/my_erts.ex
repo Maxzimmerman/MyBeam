@@ -1,6 +1,6 @@
-defmodule MyBeam do
+defmodule MyErts do
   @moduledoc """
-  Documentation for `MyBeam`.
+  Documentation for `MyErts`.
   """
 
   @doc """
@@ -8,7 +8,7 @@ defmodule MyBeam do
 
   ## Examples
 
-      iex> MyBeam.hello()
+      iex> MyErts.hello()
       :world
 
   """

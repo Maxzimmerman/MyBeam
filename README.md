@@ -1,24 +1,40 @@
-# MyBeam
+# MyErts
 
-MyBeam is a mini version of the beam implementioin here: https://github.com/erlang/otp
+MyErts is a mini version of the **Erlang RunTime System (ERTS)**, modelled on the real
+implementation here: https://github.com/erlang/otp
+
+## Why "ERTS" and not "BEAM"?
+
+- **BEAM** is strictly *just the virtual machine* — the thing that fetches, decodes and executes
+  bytecode instructions (the interpreter / JIT).
+- **ERTS** is the *whole runtime*: the BEAM VM **plus** the schedulers, run queues, memory
+  allocators, per-process garbage collector, the process abstraction (heap / stack / mailbox),
+  BIFs, I/O and more.
+
+This project has a loader, an interpreter, **processes and a scheduler** — the scheduler and the
+process memory model are ERTS concerns, not VM concerns — so it's a mini-ERTS. The VM core lives in
+the `beam/` folder, which mirrors real OTP, where the whole emulator sits under
+`erts/emulator/beam/` and the built binary is literally called `beam`.
+
+Containment: **ERTS ⊃ BEAM ⊃ `.beam` files.**
 
 ## Features
 
 - Load generic beam instructions into specific beam instructions
-- Execute those specific beam structions
+- Execute those specific beam instructions
 
 ## Build & Run projects
 
 Get repo:
 ```sh
 # Clone repo
-git clone https://github.com/Maxzimmerman/MyBeam
+git clone https://github.com/Maxzimmerman/MyBeam   # (GitHub repo not yet renamed)
 
 # Move inside
-cd MyBeam
+cd MyErts
 ```
 
-1. Beam runtime
+1. ERTS runtime (the C build — VM core + loader live under `beam/`)
 
 ```sh
 cd beam/build
@@ -36,7 +52,7 @@ cmake --build .
 2. Mix debug project
 
 ```sh
-cd beam/my_beam
+cd my_erts
 
 # run
 iex -S mix
@@ -51,7 +67,7 @@ Responsibilities:
 - Iterate through chunks (Atom, Code, ExpT, etc.)
 - Register the module in a global module table (e.g. loaded_modules)
 
-## The Interpreter: Executes BEAM instructions for one process.
+## The Interpreter (the BEAM VM core): Executes BEAM instructions for one process.
 
 Responsibilities:
 - Fetch, decode, execute BEAM opcodes
@@ -60,7 +76,7 @@ Responsibilities:
 - Count reductions and yield to the scheduler
 
 
-## Process: Implements the lightweight BEAM process abstraction.
+## Process: Implements the lightweight ERTS process abstraction.
 
 Responsibilities:
 - Create/destroy processes (spawn, exit)
@@ -87,18 +103,20 @@ Responsibilities:
 ## Folder structure guideline
 
 ```
-MYBEAM/
+MYERTS/
 │
-├── beam/                               # The Beam runntime
-│   ├── loader.c                        # The Loader 
-│   ├── interp.c                        # The Beam interpreter
-│   ├── process.c                       # The Process
-│   └── ...                             # Other Beam modules
+├── beam/                               # The BEAM VM core + loader (mirrors OTP's erts/emulator/beam/)
+│   ├── loader.c                        # The Loader
+│   ├── interp.c                        # The BEAM interpreter (VM core)
+│   ├── process.c                       # The Process (ERTS)
+│   ├── scheduler.c                     # The Scheduler (ERTS)
+│   └── ...                             # Other runtime modules
 │
-├── input_files/                        # Elixir or Erlang files 
-│   └── first_module.ex/                # Just an input elixir file containing a simple module
+├── input_files/                        # Elixir or Erlang files
+│   └── first_module.ex                 # Just an input elixir file containing a simple module
 │
-├── my_beam/                            # An elixir mix projects to debug compiled beam fies
+├── my_erts/                            # An Elixir mix project to debug compiled .beam files
 │
-├── output_files/                       # Compiled beam files
-│   ├── Elixir.FirstModule.beam/        # Auth feature
+├── output_files/                       # Compiled .beam files
+│   └── Elixir.FirstModule.beam
+```
