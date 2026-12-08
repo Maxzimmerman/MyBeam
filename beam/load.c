@@ -236,7 +236,12 @@ int parse_atom_chunk(BeamModule *bm, const byte *chunk_data, Uint32 chunk_size) 
         //printf("  %zu: %.*s\n", i, (int)length, (const char*)s);
 
         if(i == 1) {
+            /* BEAM atom index 1 is the module name. Keep a dedicated copy in
+               bm->module_name, but ALSO store it in the atom table so the table
+               is 1:1 with BEAM atom indices. Then every ExpT/ImpT lookup of
+               atom_table[name_idx - 1] resolves to the right atom. */
             add_name_to_module(bm, (const char*)s, (int)length);
+            add_atom_to_module(bm, (const char*)s, (int)length);
         }
         else {
             add_atom_to_module(bm, (const char*)s, (int)length);
