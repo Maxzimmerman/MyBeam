@@ -8,3 +8,6 @@ project(beam C)
 add_executable(beam main.c binary_parsing_helpers.c load.c)
 target_link_libraries(beam z)
 
+# A2.1 — the process PCB demo (heap/stack/mailbox)
+add_executable(process_demo process.c)
+
